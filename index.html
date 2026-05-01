@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ombra Interactive — Novel Games for the 18+ Audience</title>
+<meta name="description" content="Ombra Interactive is an independent game studio building the next generation of novel games on Roblox. Debut title: OMERTÀ — Rise of the Families.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Suisse+Int%27l:wght@300;400;500&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black: #0a0907;
+    --off-white: #f4f1eb;
+    --cream: #ede8df;
+    --gold: #c9a96e;
+    --gold-dim: #8a6e42;
+    --red: #8b1a1a;
+    --gray: #6b6560;
+    --gray-light: #9e9890;
+    --border: rgba(201,169,110,0.18);
+    --border-strong: rgba(201,169,110,0.35);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--black);
+    color: var(--off-white);
+    font-family: 'DM Mono', monospace;
+    font-weight: 300;
+    min-height: 100vh;
+    overflow-x: hidden;
+    cursor: crosshair;
+  }
+
+  /* Grain overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 1000;
+    opacity: 0.5;
+  }
+
+  /* Vignette */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(ellipse at center, transparent 40%, rgba(0,0,0,0.7) 100%);
+    pointer-events: none;
+    z-index: 999;
+  }
+
+  /* Navigation */
+  nav {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 100;
+    padding: 28px 48px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid transparent;
+    transition: border-color 0.5s, background 0.5s;
+  }
+
+  nav.scrolled {
+    border-color: var(--border);
+    background: rgba(10,9,7,0.92);
+    backdrop-filter: blur(12px);
+  }
+
+  .nav-logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 18px;
+    font-weight: 300;
+    letter-spacing: 0.12em;
+    color: var(--off-white);
+    text-decoration: none;
+    text-transform: uppercase;
+  }
+
+  .nav-logo span {
+    color: var(--gold);
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 40px;
+    list-style: none;
+  }
+
+  .nav-links a {
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--gray-light);
+    text-decoration: none;
+    transition: color 0.3s;
+  }
+
+  .nav-links a:hover { color: var(--gold); }
+
+  /* Hero */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 120px 48px 80px;
+    position: relative;
+  }
+
+  .hero-eyebrow {
+    font-size: 10px;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 40px;
+    opacity: 0;
+    transform: translateY(20px);
+    animation: fadeUp 1s ease 0.3s forwards;
+  }
+
+  .hero-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(52px, 8vw, 110px);
+    font-weight: 300;
+    line-height: 0.92;
+    letter-spacing: -0.01em;
+    color: var(--off-white);
+    margin-bottom: 32px;
+    opacity: 0;
+    transform: translateY(30px);
+    animation: fadeUp 1.1s ease 0.5s forwards;
+  }
+
+  .hero-title em {
+    font-style: italic;
+    color: var(--gold);
+  }
+
+  .hero-sub {
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    color: var(--gray-light);
+    line-height: 2;
+    max-width: 480px;
+    margin: 0 auto 56px;
+    opacity: 0;
+    transform: translateY(20px);
+    animation: fadeUp 1s ease 0.8s forwards;
+  }
+
+  .hero-cta-group {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    flex-wrap: wrap;
+    opacity: 0;
+    animation: fadeUp 1s ease 1.1s forwards;
+  }
+
+  .btn-primary {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--black);
+    background: var(--gold);
+    border: none;
+    padding: 16px 36px;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background 0.3s, transform 0.2s;
+    display: inline-block;
+  }
+
+  .btn-primary:hover {
+    background: #d4b07a;
+    transform: translateY(-1px);
+  }
+
+  .btn-secondary {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--gold);
+    background: transparent;
+    border: 1px solid var(--border-strong);
+    padding: 16px 36px;
+    cursor: pointer;
+    text-decoration: none;
+    transition: border-color 0.3s, color 0.3s, transform 0.2s;
+    display: inline-block;
+  }
+
+  .btn-secondary:hover {
+    border-color: var(--gold);
+    color: var(--off-white);
+    transform: translateY(-1px);
+  }
+
+  /* Scroll indicator */
+  .scroll-indicator {
+    position: absolute;
+    bottom: 40px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    opacity: 0;
+    animation: fadeIn 1s ease 1.8s forwards;
+  }
+
+  .scroll-line {
+    width: 1px;
+    height: 40px;
+    background: linear-gradient(to bottom, transparent, var(--gold));
+    animation: scrollPulse 2s ease-in-out infinite;
+  }
+
+  .scroll-text {
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gray);
+  }
+
+  /* Divider rule */
+  .rule {
+    width: 40px;
+    height: 1px;
+    background: var(--gold-dim);
+    margin: 0 auto;
+  }
+
+  /* Section */
+  section {
+    padding: 120px 48px;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .section-eyebrow {
+    font-size: 10px;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 24px;
+  }
+
+  .section-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(36px, 4vw, 58px);
+    font-weight: 300;
+    line-height: 1.1;
+    color: var(--off-white);
+    margin-bottom: 32px;
+  }
+
+  .section-title em { font-style: italic; color: var(--gold); }
+
+  .section-body {
+    font-size: 13px;
+    line-height: 2;
+    color: var(--gray-light);
+    max-width: 580px;
+  }
+
+  /* Game teaser */
+  .game-card {
+    margin-top: 80px;
+    border: 1px solid var(--border);
+    padding: 64px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .game-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: linear-gradient(to right, transparent, var(--gold), transparent);
+  }
+
+  .game-card-tag {
+    font-size: 9px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--red);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .game-card-tag::before {
+    content: '';
+    display: inline-block;
+    width: 20px;
+    height: 1px;
+    background: var(--red);
+  }
+
+  .game-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(48px, 6vw, 88px);
+    font-weight: 300;
+    letter-spacing: 0.06em;
+    color: var(--off-white);
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+
+  .game-name-sub {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 18px;
+    font-style: italic;
+    color: var(--gold-dim);
+    letter-spacing: 0.1em;
+    margin-bottom: 36px;
+  }
+
+  .game-pitch {
+    font-size: 13px;
+    line-height: 2;
+    color: var(--gray-light);
+    max-width: 540px;
+    margin-bottom: 48px;
+  }
+
+  .game-meta {
+    display: flex;
+    gap: 48px;
+    flex-wrap: wrap;
+  }
+
+  .meta-item {}
+  .meta-label {
+    font-size: 9px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--gray);
+    margin-bottom: 6px;
+  }
+  .meta-value {
+    font-size: 13px;
+    color: var(--off-white);
+    letter-spacing: 0.06em;
+  }
+
+  .status-dot {
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--gold);
+    margin-right: 8px;
+    animation: pulse 2s ease-in-out infinite;
+  }
+
+  /* Studio section */
+  .studio-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1px;
+    background: var(--border);
+    margin-top: 60px;
+    border: 1px solid var(--border);
+  }
+
+  .studio-cell {
+    background: var(--black);
+    padding: 48px;
+  }
+
+  .studio-cell-num {
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    color: var(--gold-dim);
+    margin-bottom: 20px;
+  }
+
+  .studio-cell-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 24px;
+    font-weight: 300;
+    color: var(--off-white);
+    margin-bottom: 16px;
+  }
+
+  .studio-cell-body {
+    font-size: 12px;
+    line-height: 1.9;
+    color: var(--gray-light);
+  }
+
+  /* Contact / CTA section */
+  .cta-section {
+    border-top: 1px solid var(--border);
+    padding: 120px 48px;
+    text-align: center;
+    max-width: 100%;
+  }
+
+  .cta-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(40px, 5vw, 72px);
+    font-weight: 300;
+    color: var(--off-white);
+    margin-bottom: 24px;
+    line-height: 1.1;
+  }
+
+  .cta-sub {
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    color: var(--gray-light);
+    margin-bottom: 48px;
+    line-height: 2;
+  }
+
+  /* Footer */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 32px 48px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+
+  .footer-logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 14px;
+    font-weight: 300;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--gold-dim);
+  }
+
+  .footer-copy {
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    color: var(--gray);
+  }
+
+  /* Horizontal rule between sections */
+  .section-rule {
+    width: 100%;
+    max-width: 1100px;
+    margin: 0 auto;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* Animations */
+  @keyframes fadeUp {
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes fadeIn {
+    to { opacity: 1; }
+  }
+
+  @keyframes scrollPulse {
+    0%, 100% { opacity: 0.4; }
+    50% { opacity: 1; }
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(0.8); }
+  }
+
+  /* Intersection observer fade-in */
+  .reveal {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.9s ease, transform 0.9s ease;
+  }
+
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* Mobile */
+  @media (max-width: 768px) {
+    nav { padding: 20px 24px; }
+    .nav-links { display: none; }
+    .hero { padding: 100px 24px 60px; }
+    section { padding: 80px 24px; }
+    .game-card { padding: 36px 24px; }
+    .studio-grid { grid-template-columns: 1fr; }
+    .studio-cell { padding: 32px 24px; }
+    .cta-section { padding: 80px 24px; }
+    footer { padding: 24px; flex-direction: column; align-items: flex-start; }
+    .game-meta { gap: 28px; }
+  }
+</style>
+</head>
+<body>
+
+<nav id="nav">
+  <a href="#" class="nav-logo">Ombra <span>Interactive</span></a>
+  <ul class="nav-links">
+    <li><a href="#studio">Studio</a></li>
+    <li><a href="#game">Games</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<main>
+
+  <!-- Hero -->
+  <div class="hero">
+    <p class="hero-eyebrow">Ombra Interactive — Est. 2026</p>
+    <h1 class="hero-title">Novel games<br>for the <em>adult</em><br>audience.</h1>
+    <p class="hero-sub">
+      We build the games that don't exist yet.<br>
+      Deep mechanics. Real economies. Adult worlds.
+    </p>
+    <div class="hero-cta-group">
+      <a href="#game" class="btn-primary">Our debut game</a>
+      <a href="#contact" class="btn-secondary">Follow development</a>
+    </div>
+    <div class="scroll-indicator">
+      <span class="scroll-text">Scroll</span>
+      <div class="scroll-line"></div>
+    </div>
+  </div>
+
+  <!-- Game teaser -->
+  <div class="section-rule"></div>
+  <section id="game">
+    <p class="section-eyebrow reveal">Debut title — In development</p>
+    <h2 class="section-title reveal">Our first game is<br>unlike anything on<br><em>Roblox.</em></h2>
+
+    <div class="game-card reveal">
+      <div class="game-card-tag">Debut release — Roblox</div>
+      <div class="game-name">OMERTÀ</div>
+      <div class="game-name-sub">Rise of the Families</div>
+      <p class="game-pitch">
+        The code of silence. Five families. Twelve districts. One city.<br><br>
+        OMERTÀ is a high-fidelity organized crime RPG built for the 18+ audience —
+        a faction war economy where territory means power, power means scarcity,
+        and scarcity drives a player-to-player black market that runs itself.
+        Rise from Associate to Don. Control the city. Enforce the silence.
+      </p>
+      <div class="game-meta">
+        <div class="meta-item">
+          <div class="meta-label">Platform</div>
+          <div class="meta-value">Roblox</div>
+        </div>
+        <div class="meta-item">
+          <div class="meta-label">Genre</div>
+          <div class="meta-value">Crime RPG</div>
+        </div>
+        <div class="meta-item">
+          <div class="meta-label">Audience</div>
+          <div class="meta-value">18+</div>
+        </div>
+        <div class="meta-item">
+          <div class="meta-label">Status</div>
+          <div class="meta-value"><span class="status-dot"></span>In development</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Studio -->
+  <div class="section-rule"></div>
+  <section id="studio">
+    <p class="section-eyebrow reveal">The studio</p>
+    <h2 class="section-title reveal">We build what<br>players are<br><em>waiting for.</em></h2>
+    <p class="section-body reveal">
+      Ombra Interactive is an AI-powered independent game studio building
+      novel games for Roblox's rapidly growing adult audience. We combine
+      deep player-side platform knowledge with a next-generation AI development
+      pipeline to build games faster, smarter, and closer to what players actually want.
+    </p>
+
+    <div class="studio-grid">
+      <div class="studio-cell reveal">
+        <div class="studio-cell-num">01</div>
+        <div class="studio-cell-title">Player-first design</div>
+        <div class="studio-cell-body">Every mechanic is designed from the player's experience outward — not from a feature list inward. We build the games we, as players, have been waiting for.</div>
+      </div>
+      <div class="studio-cell reveal">
+        <div class="studio-cell-num">02</div>
+        <div class="studio-cell-title">AI-native pipeline</div>
+        <div class="studio-cell-body">Our development pipeline is built on Roblox Studio's native MCP Server with Claude Code as the primary engineering engine — the 2026 technical stack Roblox built for novel game creation.</div>
+      </div>
+      <div class="studio-cell reveal">
+        <div class="studio-cell-num">03</div>
+        <div class="studio-cell-title">Economy-first worlds</div>
+        <div class="studio-cell-body">The best games are the ones where players generate value for each other. We design player-to-player economies that create infinite content without infinite content creation.</div>
+      </div>
+      <div class="studio-cell reveal">
+        <div class="studio-cell-num">04</div>
+        <div class="studio-cell-title">Adult cultural spaces</div>
+        <div class="studio-cell-body">The 18–34 audience on Roblox is growing at 50%+ year over year. We build for them — the demographic the platform needs and that no one is serving.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <div class="cta-section" id="contact">
+    <p class="section-eyebrow" style="text-align:center;margin-bottom:24px">Stay close</p>
+    <h2 class="cta-title">Follow the build.<br>Choose your family.</h2>
+    <p class="cta-sub">
+      OMERTÀ is in active development.<br>
+      Join the community to get early access, faction reveals, and development updates.
+    </p>
+    <div style="display:flex;gap:16px;justify-content:center;flex-wrap:wrap">
+      <a href="https://discord.gg/" class="btn-primary" target="_blank">Join Discord</a>
+      <a href="mailto:studio@ombra.gg" class="btn-secondary">Contact the studio</a>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  <div class="footer-logo">Ombra Interactive</div>
+  <div class="footer-copy">© 2026 Ombra Interactive. All rights reserved.</div>
+</footer>
+
+<script>
+  // Nav scroll effect
+  const nav = document.getElementById('nav');
+  window.addEventListener('scroll', () => {
+    nav.classList.toggle('scrolled', window.scrollY > 60);
+  });
+
+  // Reveal on scroll
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        setTimeout(() => entry.target.classList.add('visible'), i * 80);
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.1 });
+
+  reveals.forEach(el => observer.observe(el));
+</script>
+
+</body>
+</html>
